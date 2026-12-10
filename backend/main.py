@@ -1,46 +1,57 @@
-from models.defect import Defect
-from models.log_entry import LogEntry
-from models.investigation import Investigation
+"""Run a synthetic demonstration of defect investigations."""
+
 import json
 
-def main():
+from backend.models import Defect, Investigation, LogEntry
 
-    defect = Defect(
-        "AST-1992",
-        "Api returns empty response",
-        "HIGH",
-        "Open"
+
+def main() -> None:
+    """Create independent investigations and print their summaries."""
+    shipment_defect = Defect(
+        defect_id="AST-1992",
+        description="Shipment API returns an empty response.",
+        severity="HIGH",
+    )
+    billing_defect = Defect(
+        defect_id="BIL-104",
+        description="Billing service rejects a valid payment request.",
+        severity="CRITICAL",
     )
 
-
-    log1 = LogEntry(
-        "2026-12-10 10:30:00",
-        "NullPointerException",
-        "shipment-service",
-        "ERROR"
+    shipment_investigation = Investigation(shipment_defect)
+    shipment_investigation.add_evidence(
+        LogEntry(
+            timestamp="2026-12-10 10:30:00",
+            error_message="NullPointerException in shipment response mapper.",
+            source="shipment-service",
+            log_level="ERROR",
+        )
+    )
+    shipment_investigation.add_evidence(
+        LogEntry(
+            timestamp="2026-12-10 10:32:00",
+            error_message="Retry attempt returned an empty payload.",
+            source="shipment-service",
+            log_level="WARNING",
+        )
     )
 
-    log2 = LogEntry(
-        "2026-12-10 10:30:00",
-        "NullPointerException",
-        "shipment-service",
-        "ERROR"
+    billing_investigation = Investigation(billing_defect)
+    billing_investigation.add_evidence(
+        LogEntry(
+            timestamp="2026-12-10 11:00:00",
+            error_message="Payment gateway returned HTTP 502.",
+            source="billing-service",
+            log_level="ERROR",
+        )
     )
 
-    defect.update_status("Fixed")
+    shipment_defect.update_status("IN_PROGRESS")
 
-    investigation = Investigation(defect)
-    investigation.add_evidence(log1)
-    investigation.add_evidence(log2)
-    investigation.update_evidence()
-
-    json.dumps(investigation.summarize(),default=vars,indent=2)
-
-    print(json.dumps(investigation.update_evidence(),default=vars,indent=2))
-
-    # print(json.dumps(investigation.summarize(),default=vars,indent=2))
-
-    # print("Status->",defect.get_details())
+    print("Shipment investigation summary:")
+    print(json.dumps(shipment_investigation.summarize(), indent=2))
+    print("\nBilling investigation summary:")
+    print(json.dumps(billing_investigation.summarize(), indent=2))
 
 
 if __name__ == "__main__":

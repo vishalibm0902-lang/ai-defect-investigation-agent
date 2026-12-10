@@ -1,30 +1,28 @@
+"""Domain model for a defect investigation and its evidence."""
 
 from .defect import Defect
 from .log_entry import LogEntry
 
 
 class Investigation:
+    """Combines one defect with the log evidence collected for it."""
 
-    def __init__(self, defect: Defect):
-        self.defect = defect
-        self.log_entry = []
+    def __init__(self, defect: Defect) -> None:
+        """Create an investigation with no evidence entries."""
+        self.defect: Defect = defect
+        self.evidence: list[LogEntry] = []
 
-    def add_evidence(self, log_entry: LogEntry):
-        self.log_entry.append(log_entry)
+    def add_evidence(self, log_entry: LogEntry) -> None:
+        """Add one log entry to this investigation's evidence."""
+        self.evidence.append(log_entry)
 
-    def get_evidence(self):
+    def get_evidence(self) -> list[dict[str, str]]:
+        """Return every evidence entry in dictionary format."""
+        return [log_entry.get_details() for log_entry in self.evidence]
+
+    def summarize(self) -> dict[str, object]:
+        """Return a JSON-serializable summary of the defect and its evidence."""
         return {
-            "log_entry": self.log_entry
-        }
-
-    def update_evidence(self) -> LogEntry | None:
-       for item in self.log_entry:
-           if(item.log_level == "ERROR"):
-             item.log_level = "NO ERROR"
-             return item
-
-    def summarize(self):
-        return {
-            "log_entry": self.log_entry,
-            "defect": self.defect
+            "defect": self.defect.get_details(),
+            "evidence": self.get_evidence(),
         }
