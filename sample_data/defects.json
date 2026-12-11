@@ -1,0 +1,20 @@
+[
+  {
+    "id": "DEF-101",
+    "title": "Shipment creation failed",
+    "severity": "HIGH",
+    "status": "OPEN"
+  },
+  {
+    "id": "DEF-102",
+    "title": "Database connection timeout",
+    "severity": "CRITICAL",
+    "status": "OPEN"
+  },
+  {
+    "id": "DEF-103",
+    "title": "Incorrect order status",
+    "severity": "LOW",
+    "status": "CLOSED"
+  }
+]
